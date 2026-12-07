@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorium Virtual Fisika: Simulasi Gelombang Elektromagnetik</title>
+  <style>
+    :root {
+      --bg-main: #0b1220;
+      --bg-panel: #151f32;
+      --bg-card: #202e45;
+      --bg-input: #10192a;
+      --border-subtle: #314566;
+      --border-control: #7b93ba;
+      --text-main: #eaf0ff;
+      --text-muted: #b5c6e6;
+      --ink-on-accent: #07111f;
+      --accent-blue: #42baff;
+      --accent-red: #ff626f;
+      --accent-green: #36d399;
+      --accent-orange: #ffb84d;
+      --radius-panel: 12px;
+      --radius-card: 8px;
+      --radius-control: 6px;
+      --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      overflow-x: clip;
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    input[type="range"]:not(:disabled),
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled),
+    input[type="date"]:not(:disabled),
+    label[for],
+    label.choice-item,
+    label.check-toggle,
+    [role="tab"]:not(:disabled),
+    [role="button"]:not(:disabled) {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    textarea:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 200;
+      padding: 10px 16px;
+      background: var(--accent-blue);
+      color: var(--ink-on-accent);
+      font-weight: 700;
+      border-radius: var(--radius-control);
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .site-header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 28px 0 24px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--accent-blue);
+      line-height: 1.2;
+    }
+
+    .site-subtitle {
+      margin: 0;
+      font-size: clamp(1.02rem, 1.8vw, 1.28rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+    }
+
+    .site-desc {
+      margin: 6px 0 0;
+      max-width: 78ch;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .tab-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background-color: var(--bg-main);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 0;
+    }
+
+    .tab-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tab-btn {
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border-control);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--bg-card);
+      border-color: var(--accent-blue);
+    }
+
+    .tab-btn:active {
+      transform: translateY(1px);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: var(--ink-on-accent);
+      font-weight: 700;
+    }
+
+    .tab-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    main {
+      padding: 24px 0 48px;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.is-active {
+      display: block;
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-panel);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: clamp(1.12rem, 1.7vw, 1.32rem);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .panel-caption {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .sim-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sim-top-grid > *,
+    .telemetry-grid > *,
+    .theory-grid > *,
+    .preview-grid > *,
+    .form-grid-2 > *,
+    .choices-grid > *,
+    .tab-list > * {
+      min-width: 0;
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 100%;
+      background-color: var(--bg-main);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .wave-canvas-wrap {
+      width: 100%;
+      height: clamp(260px, 44vw, 390px);
+      position: relative;
+    }
+
+    .graph-canvas-wrap {
+      width: 100%;
+      height: clamp(260px, 42vw, 380px);
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      border-radius: 4px;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .check-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 12px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-control);
+      border-radius: var(--radius-control);
+      font-size: 0.92rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .check-toggle:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .check-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent-blue);
+    }
+
+    .swatch-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .swatch-e {
+      background-color: var(--accent-red);
+    }
+
+    .swatch-b {
+      background-color: var(--accent-blue);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid transparent;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: filter 0.15s ease, transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-blue);
+      color: var(--ink-on-accent);
+    }
+
+    .btn-success {
+      background-color: var(--accent-green);
+      color: var(--ink-on-accent);
+    }
+
+    .btn-danger {
+      background-color: var(--accent-red);
+      color: var(--ink-on-accent);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-control);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      filter: none;
+      background-color: #283956;
+    }
+
+    .control-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .slider-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--accent-blue);
+      background-color: var(--bg-input);
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      background: transparent;
+      accent-color: var(--accent-blue);
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .control-hint {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background-color: var(--bg-panel);
+      padding: 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .quick-record-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .data-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Variasi hierarki kartu data (R-14): 3 besaran terukur dinamis utama lebih menonjol dibanding 3 parameter referensi */
+    .data-card--primary {
+      border-top: 3px solid var(--accent-blue);
+      padding: 17px 18px;
+    }
+
+    .data-card--reference {
+      background-color: #1a263b;
+    }
+
+    .data-label {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .data-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.15rem, 1.9vw, 1.42rem);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .data-card--primary .data-value {
+      font-size: clamp(1.28rem, 2.1vw, 1.58rem);
+      color: var(--accent-blue);
+    }
+
+    .data-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: minmax(240px, 0.9fr) minmax(0, 1.5fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .formula-box {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--accent-blue);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .formula-main {
+      font-family: var(--font-mono);
+      font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+      font-weight: 800;
+      color: var(--accent-blue);
+      text-align: center;
+      padding: 10px;
+      background-color: var(--bg-input);
+      border-radius: var(--radius-control);
+    }
+
+    .formula-legend {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .theory-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .theory-copy p {
+      margin: 0;
+    }
+
+    .note-callout {
+      background-color: var(--bg-card);
+      border: 1px solid var(--accent-green);
+      border-radius: var(--radius-card);
+      padding: 13px 16px;
+      color: var(--text-main);
+      font-size: 0.93rem;
+    }
+
+    .note-callout strong {
+      color: var(--accent-green);
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .status-banner {
+      padding: 11px 14px;
+      border-radius: var(--radius-control);
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .status-banner[hidden] {
+      display: none;
+    }
+
+    .status-banner--success {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .status-banner--error {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .status-banner--info {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      background-color: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.93rem;
+    }
+
+    th {
+      background-color: #18253b;
+      color: var(--text-main);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: rgba(66, 186, 255, 0.06);
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 26px 16px;
+      color: var(--text-muted);
+      font-style: normal;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--border-control);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    input[type="date"] {
+      min-height: 44px;
+      color-scheme: dark;
+    }
+
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: #8ea4ca;
+    }
+
+    input[type="text"]:hover,
+    input[type="date"]:hover,
+    textarea:hover {
+      border-color: var(--accent-blue);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .lkpd-block {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .lkpd-heading {
+      margin: 0 0 12px;
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .lkpd-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      margin: 0;
+    }
+
+    .quiz-question {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 0 0 12px;
+      color: var(--text-main);
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 46px;
+      padding: 10px 13px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--border-control);
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 0.93rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .choice-item:hover {
+      border-color: var(--accent-blue);
+      background-color: #1b2840;
+    }
+
+    .choice-item input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      flex-shrink: 0;
+      accent-color: var(--accent-blue);
+    }
+
+    .eval-result-panel {
+      background-color: var(--bg-card);
+      border: 2px solid var(--accent-blue);
+      border-radius: var(--radius-panel);
+      padding: 22px;
+      margin-top: 22px;
+    }
+
+    .eval-result-panel[hidden] {
+      display: none;
+    }
+
+    .score-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .score-badge {
+      min-width: 120px;
+      padding: 14px 18px;
+      border-radius: var(--radius-card);
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--accent-blue);
+      text-align: center;
+    }
+
+    .score-number {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--accent-blue);
+    }
+
+    .score-scale {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .score-feedback h3 {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+    }
+
+    .score-feedback p {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      padding: 12px 15px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--border-subtle);
+      font-size: 0.92rem;
+    }
+
+    .review-item--correct {
+      border-color: var(--accent-green);
+    }
+
+    .review-item--wrong {
+      border-color: var(--accent-red);
+    }
+
+    .review-item--unanswered {
+      border-color: var(--accent-orange);
+    }
+
+    .review-status {
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .review-item--correct .review-status {
+      color: var(--accent-green);
+    }
+
+    .review-item--wrong .review-status {
+      color: var(--accent-red);
+    }
+
+    .review-item--unanswered .review-status {
+      color: var(--accent-orange);
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-panel);
+      padding: 18px 0;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .print-mirror {
+      display: none;
+    }
+
+    .print-doc-title {
+      display: none;
+    }
+
+    /* Breakpoint menengah (tablet dan laptop kecil): kanvas penuh di atas, kartu 2 kolom */
+    @media (max-width: 980px) {
+      .sim-top-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .theory-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Breakpoint mobile <= 700px: seluruh grid multi-kolom menjadi 1 kolom, navigasi static */
+    @media (max-width: 700px) {
+      .container {
+        padding: 0 14px;
+      }
+
+      .site-header {
+        padding: 20px 0 18px;
+      }
+
+      .tab-nav {
+        position: static;
+        padding: 10px 0;
+      }
+
+      .tab-list,
+      .telemetry-grid,
+      .preview-grid,
+      .form-grid-2,
+      .choices-grid,
+      .sim-top-grid,
+      .theory-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .sim-toolbar,
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toggle-group,
+      .btn-group {
+        width: 100%;
+      }
+
+      .check-toggle,
+      .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .tab-btn,
+      .btn,
+      .choice-item {
+        transition: none;
+      }
+    }
+
+    @media print {
+      @page {
+        margin: 14mm;
+      }
+
+      html,
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+
+      .site-header,
+      .tab-nav,
+      .site-footer,
+      .skip-link,
+      .no-print {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      main {
+        padding: 0 !important;
+      }
+
+      .print-doc-title {
+        display: block !important;
+        border-bottom: 2px solid #000000;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+
+      .print-doc-title h2 {
+        margin: 0;
+        font-size: 15pt;
+        color: #000000 !important;
+      }
+
+      .print-doc-title p {
+        margin: 4px 0 0;
+        font-size: 10pt;
+        color: #222222 !important;
+      }
+
+      .tab-section {
+        display: block !important;
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .tab-section:first-of-type {
+        page-break-before: auto;
+        break-before: auto;
+      }
+
+      .panel,
+      .lkpd-block,
+      .data-card,
+      .formula-box,
+      .note-callout,
+      .quiz-card,
+      .eval-result-panel,
+      .canvas-frame,
+      .table-scroll,
+      .review-item {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #333333 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      .panel-title,
+      .lkpd-heading,
+      .data-value,
+      .data-label,
+      .data-sub,
+      .panel-caption,
+      .formula-main,
+      .quiz-question,
+      .field-label,
+      .score-number,
+      th,
+      td {
+        color: #000000 !important;
+        background-color: transparent !important;
+      }
+
+      th {
+        border-bottom: 2px solid #000000 !important;
+      }
+
+      td {
+        border-bottom: 1px solid #666666 !important;
+      }
+
+      input[type="text"],
+      input[type="date"],
+      textarea {
+        display: none !important;
+      }
+
+      .print-mirror {
+        display: block !important;
+        min-height: 24px;
+        padding: 8px 10px;
+        border: 1px solid #555555;
+        border-radius: 4px;
+        color: #000000 !important;
+        background: #ffffff !important;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten-utama">Lewati ke konten utama</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <h1 class="site-title">LABORATORIUM VIRTUAL FISIKA</h1>
+      <p class="site-subtitle">SIMULASI GELOMBANG ELEKTROMAGNETIK</p>
+      <p class="site-desc">
+        Media praktikum interaktif Fisika SMA untuk mengamati perambatan gelombang transversal medan listrik (E) dan medan magnet (B) di ruang hampa, merekam data pengamatan frekuensi terhadap panjang gelombang, mengerjakan LKPD terstruktur, dan menguji pemahaman konsep.
+      </p>
+    </div>
+  </header>
+
+  <nav class="tab-nav no-print" aria-label="Navigasi modul praktikum">
+    <div class="container">
+      <div class="tab-list" role="tablist" aria-label="Menu laboratorium virtual">
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-simulasi"
+          aria-selected="true"
+          aria-controls="section-simulasi"
+          data-tab="simulasi"
+        >
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3.5-4 5-2" />
+          </svg>
+          <span>Simulasi</span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-tabel"
+          aria-selected="false"
+          aria-controls="section-tabel"
+          tabindex="-1"
+          data-tab="tabel"
+        >
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 10h18M9 4v16M15 4v16" />
+          </svg>
+          <span>Tabel Praktikum</span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-lkpd"
+          aria-selected="false"
+          aria-controls="section-lkpd"
+          tabindex="-1"
+          data-tab="lkpd"
+        >
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+            <path d="M14 3v5h5M8 13h8M8 17h6" />
+          </svg>
+          <span>LKPD</span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-btn-evaluasi"
+          aria-selected="false"
+          aria-controls="section-evaluasi"
+          tabindex="-1"
+          data-tab="evaluasi"
+        >
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          <span>Evaluasi</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="konten-utama" class="container">
+    <div class="print-doc-title" aria-hidden="true">
+      <h2>LABORATORIUM VIRTUAL FISIKA: SIMULASI GELOMBANG ELEKTROMAGNETIK</h2>
+      <p>Laporan Hasil Praktikum &amp; Lembar Kerja Peserta Didik (LKPD) SMA</p>
+    </div>
+
+    <!-- TAB 1: SIMULASI -->
+    <section
+      id="section-simulasi"
+      class="tab-section is-active"
+      role="tabpanel"
+      aria-labelledby="tab-btn-simulasi"
+    >
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Visualisasi Perambatan Gelombang Elektromagnetik</h2>
+          <p class="panel-caption">Bentang ruang pengamatan virtual: 1,2 meter di ruang hampa</p>
+        </div>
+
+        <div class="sim-top-grid">
+          <div>
+            <div class="canvas-frame">
+              <div class="wave-canvas-wrap">
+                <canvas
+                  id="waveCanvas"
+                  role="img"
+                  aria-label="Kanvas animasi gelombang sinusoidal Medan Listrik E berwarna merah di bagian atas dan Medan Magnet B berwarna biru di bagian bawah pada bentang 1,2 meter"
+                ></canvas>
+              </div>
+            </div>
+
+            <div class="sim-toolbar no-print">
+              <div class="toggle-group" role="group" aria-label="Tampilan komponen medan">
+                <label class="check-toggle" for="toggleE">
+                  <input type="checkbox" id="toggleE" checked>
+                  <span class="swatch-dot swatch-e" aria-hidden="true"></span>
+                  <span>Medan Listrik (E)</span>
+                </label>
+
+                <label class="check-toggle" for="toggleB">
+                  <input type="checkbox" id="toggleB" checked>
+                  <span class="swatch-dot swatch-b" aria-hidden="true"></span>
+                  <span>Medan Magnet (B)</span>
+                </label>
+              </div>
+
+              <div class="btn-group">
+                <button type="button" id="btnPausePlay" class="btn btn-primary" aria-pressed="false">
+                  Pause
+                </button>
+                <button type="button" id="btnResetSim" class="btn btn-secondary">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-box no-print">
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label class="slider-label" for="freqSlider">Frekuensi Gelombang (f)</label>
+                <span id="freqReadoutBadge" class="slider-readout">1,0 GHz</span>
+              </div>
+              <input
+                type="range"
+                id="freqSlider"
+                min="0.5"
+                max="5.0"
+                step="0.1"
+                value="1.0"
+              >
+              <div class="slider-scale" aria-hidden="true">
+                <span>0,5 GHz</span>
+                <span>2,5 GHz</span>
+                <span>5,0 GHz</span>
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label class="slider-label" for="ampSlider">Amplitudo Visual (A)</label>
+                <span id="ampReadoutBadge" class="slider-readout">1,0</span>
+              </div>
+              <input
+                type="range"
+                id="ampSlider"
+                min="0.2"
+                max="1.5"
+                step="0.1"
+                value="1.0"
+              >
+              <div class="slider-scale" aria-hidden="true">
+                <span>0,2</span>
+                <span>0,8</span>
+                <span>1,5</span>
+              </div>
+            </div>
+
+            <p class="control-hint">
+              Geser <strong>Frekuensi</strong> untuk mengamati perubahan kerapatan puncak gelombang sepanjang ruang 1,2 m. Geser <strong>Amplitudo Visual</strong> untuk mengubah simpangan maksimum kurva tanpa mengubah panjang gelombang.
+            </p>
+
+            <div class="quick-record-bar">
+              <button type="button" id="btnQuickAddFromSim" class="btn btn-success">
+                + Catat Nilai Ini ke Tabel Praktikum
+              </button>
+              <div id="simQuickStatus" class="status-banner status-banner--success" role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Data Gelombang Real-Time</h2>
+          <p class="panel-caption">Dihitung otomatis dengan c = 299.792.458 m/s</p>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="data-card data-card--primary">
+            <span class="data-label">1. Frekuensi (f)</span>
+            <span id="cardFreq" class="data-value">1,0 GHz</span>
+            <span class="data-sub">Jumlah getaran medan per detik (10⁹ Hz)</span>
+          </div>
+
+          <div class="data-card data-card--primary">
+            <span class="data-label">2. Panjang Gelombang (λ)</span>
+            <span id="cardLambda" class="data-value">29,98 cm</span>
+            <span id="cardLambdaMeter" class="data-sub">Setara 0,300 m di ruang hampa</span>
+          </div>
+
+          <div class="data-card data-card--primary">
+            <span class="data-label">3. Periode (T)</span>
+            <span id="cardPeriod" class="data-value">1,00 ns</span>
+            <span class="data-sub">Waktu satu gelombang penuh (T = 1 / f)</span>
+          </div>
+
+          <div class="data-card data-card--reference">
+            <span class="data-label">4. Cepat Rambat (c)</span>
+            <span id="cardSpeed" class="data-value">3 × 10⁸ m/s</span>
+            <span class="data-sub">Konstan di vakum (299.792.458 m/s)</span>
+          </div>
+
+          <div class="data-card data-card--reference">
+            <span class="data-label">5. Jumlah Gelombang Visual</span>
+            <span id="cardWaveCount" class="data-value">4,00 gelombang</span>
+            <span class="data-sub">Sepanjang bentang layar 1,2 meter</span>
+          </div>
+
+          <div class="data-card data-card--reference">
+            <span class="data-label">6. Karakteristik Medan</span>
+            <span id="cardChar" class="data-value">E ⟂ B</span>
+            <span class="data-sub">Transversal, saling tegak lurus &amp; sefase</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Dasar Teori Gelombang Elektromagnetik</h2>
+          <p class="panel-caption">Hubungan cepat rambat, frekuensi, dan panjang gelombang</p>
+        </div>
+
+        <div class="theory-grid">
+          <div class="formula-box">
+            <div class="formula-main">c = f × λ</div>
+            <ul class="formula-legend">
+              <li><strong>c</strong> : Cepat rambat di ruang hampa (≈ 3 × 10⁸ m/s)</li>
+              <li><strong>f</strong> : Frekuensi gelombang (Hz atau GHz)</li>
+              <li><strong>λ</strong> : Panjang gelombang (m atau cm)</li>
+              <li><strong>T = 1 / f</strong> : Periode getaran (s atau ns)</li>
+            </ul>
+          </div>
+
+          <div class="theory-copy">
+            <p>
+              <strong>Gelombang elektromagnetik (GEM)</strong> merupakan gelombang transversal yang terbentuk dari perambatan osilasi <strong>medan listrik (E)</strong> dan <strong>medan magnet (B)</strong> yang berubah terhadap waktu. Berbeda dari gelombang mekanik seperti bunyi, gelombang elektromagnetik tidak memerlukan medium perantara sehingga dapat merambat di ruang hampa.
+            </p>
+            <p>
+              Arah getar medan listrik (E), arah getar medan magnet (B), dan arah rambat gelombang (sumbu x) selalu saling tegak lurus satu sama lain (<strong>E ⟂ B ⟂ arah rambat</strong>) serta berosilasi sefase (mencapai puncak dan titik setimbang pada saat yang bersamaan).
+            </p>
+            <div class="note-callout">
+              <strong>Catatan Penting Hubungan f dan λ:</strong> Karena cepat rambat gelombang elektromagnetik di ruang hampa bernilai tetap (<strong>c</strong> konstan), maka frekuensi (<strong>f</strong>) berbanding terbalik dengan panjang gelombang (<strong>λ = c / f</strong>). Semakin tinggi frekuensi gelombang, semakin pendek panjang gelombangnya dan semakin rapat jumlah gelombang pada bentang jarak yang sama.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TABEL PRAKTIKUM -->
+    <section
+      id="section-tabel"
+      class="tab-section"
+      role="tabpanel"
+      aria-labelledby="tab-btn-tabel"
+    >
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Perekaman Data Pengamatan Praktikum</h2>
+          <p class="panel-caption">Nilai aktif mengikuti pengaturan slider pada Tab Simulasi</p>
+        </div>
+
+        <div class="preview-grid">
+          <div class="data-card data-card--primary">
+            <span class="data-label">Frekuensi Saat Ini</span>
+            <span id="prevFreq" class="data-value">1,0 GHz</span>
+          </div>
+          <div class="data-card data-card--primary">
+            <span class="data-label">Panjang Gelombang Saat Ini</span>
+            <span id="prevLambda" class="data-value">29,98 cm</span>
+          </div>
+          <div class="data-card data-card--primary">
+            <span class="data-label">Periode Saat Ini</span>
+            <span id="prevPeriod" class="data-value">1,00 ns</span>
+          </div>
+        </div>
+
+        <div class="action-bar no-print">
+          <div class="btn-group">
+            <button type="button" id="btnAddRow" class="btn btn-success">
+              + Tambahkan Data
+            </button>
+            <button type="button" id="btnClearTable" class="btn btn-danger">
+              Hapus Tabel
+            </button>
+            <button type="button" id="btnDownloadCSV" class="btn btn-primary">
+              Unduh CSV
+            </button>
+          </div>
+          <span class="panel-caption">Data yang direkam otomatis masuk ke grafik dan Tabel LKPD.</span>
+        </div>
+
+        <div id="tableStatusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <div class="table-scroll">
+          <table aria-label="Tabel pengamatan praktikum gelombang elektromagnetik">
+            <thead>
+              <tr>
+                <th scope="col">No.</th>
+                <th scope="col">Frekuensi (GHz)</th>
+                <th scope="col">Panjang Gelombang (m)</th>
+                <th scope="col">Panjang Gelombang (cm)</th>
+                <th scope="col">Periode (ns)</th>
+                <th scope="col">Cepat Rambat (m/s)</th>
+              </tr>
+            </thead>
+            <tbody id="praktikumTableBody">
+              <tr class="empty-row">
+                <td colspan="6">
+                  Memuat tabel pengamatan laboratorium...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Grafik Hubungan Frekuensi (f) terhadap Panjang Gelombang (λ)</h2>
+          <p class="panel-caption">Sumbu X: 0 sampai 5 GHz | Sumbu Y: 0 sampai 60 cm</p>
+        </div>
+
+        <div class="canvas-frame">
+          <div class="graph-canvas-wrap">
+            <canvas
+              id="graphCanvas"
+              role="img"
+              aria-label="Grafik koordinat hubungan frekuensi dalam GHz pada sumbu X terhadap panjang gelombang dalam cm pada sumbu Y"
+            ></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Analisis Hasil Pengamatan</h2>
+          <p class="panel-caption">Jawablah pertanyaan berikut berdasarkan tabel dan grafik pengamatan Anda</p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="analisisTab2Q1">
+            1. Bagaimana perubahan nilai panjang gelombang (λ) ketika frekuensi (f) dinaikkan secara bertahap?
+          </label>
+          <textarea
+            id="analisisTab2Q1"
+            data-print-mirror
+            placeholder="Tuliskan hasil pengamatan perubahan panjang gelombang saat frekuensi diperbesar..."
+          ></textarea>
+          <div class="print-mirror" aria-hidden="true"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="analisisTab2Q2">
+            2. Berdasarkan bentuk kurva pada grafik di atas, bagaimana hubungan matematis antara frekuensi (f) dan panjang gelombang (λ)?
+          </label>
+          <textarea
+            id="analisisTab2Q2"
+            data-print-mirror
+            placeholder="Jelaskan apakah berbanding lurus atau berbanding terbalik beserta alasan dari bentuk grafik..."
+          ></textarea>
+          <div class="print-mirror" aria-hidden="true"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="analisisTab2Q3">
+            3. Apakah cepat rambat gelombang elektromagnetik (c) berubah ketika frekuensi dan panjang gelombang berubah? Mengapa demikian?
+          </label>
+          <textarea
+            id="analisisTab2Q3"
+            data-print-mirror
+            placeholder="Tuliskan analisis Anda mengenai nilai hasil kali f dan λ di ruang hampa..."
+          ></textarea>
+          <div class="print-mirror" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LKPD -->
+    <section
+      id="section-lkpd"
+      class="tab-section"
+      role="tabpanel"
+      aria-labelledby="tab-btn-lkpd"
+    >
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Lembar Kerja Peserta Didik (LKPD)</h2>
+          <p class="panel-caption">Praktikum Virtual Karakteristik dan Persamaan Gelombang Elektromagnetik</p>
+        </div>
+
+        <!-- A. Identitas Peserta Didik -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">A. Identitas Peserta Didik</h3>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="lkpdNama">Nama Lengkap (Wajib diisi untuk cetak PDF)</label>
+              <input
+                type="text"
+                id="lkpdNama"
+                data-print-mirror
+                placeholder="Masukkan nama lengkap peserta didik"
+              >
+              <div class="print-mirror" aria-hidden="true"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="lkpdKelas">Kelas</label>
+              <input
+                type="text"
+                id="lkpdKelas"
+                data-print-mirror
+                placeholder="Contoh: XII MIPA 1"
+              >
+              <div class="print-mirror" aria-hidden="true"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="lkpdKelompok">Kelompok</label>
+              <input
+                type="text"
+                id="lkpdKelompok"
+                data-print-mirror
+                placeholder="Contoh: Kelompok 2"
+              >
+              <div class="print-mirror" aria-hidden="true"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="lkpdTanggal">Tanggal Praktikum</label>
+              <input
+                type="date"
+                id="lkpdTanggal"
+                data-print-mirror
+              >
+              <div class="print-mirror" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. Tujuan Praktikum -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">B. Tujuan Praktikum</h3>
+          <ol class="lkpd-list">
+            <li>Mengamati sifat gelombang transversal elektromagnetik yang terdiri atas osilasi medan listrik (E) dan medan magnet (B) yang saling tegak lurus.</li>
+            <li>Menganalisis pengaruh perubahan frekuensi (f) terhadap panjang gelombang (λ) dan periode (T) gelombang elektromagnetik di ruang hampa.</li>
+            <li>Membuktikan hubungan persamaan dasar gelombang elektromagnetik <strong>c = f × λ</strong> melalui tabel pengamatan dan grafik.</li>
+            <li>Menentukan panjang gelombang dan periode gelombang elektromagnetik secara kuantitatif pada berbagai frekuensi gelombang mikro/radio.</li>
+          </ol>
+        </div>
+
+        <!-- C. Dasar Teori -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">C. Dasar Teori</h3>
+          <p style="margin-top:0;">
+            Menurut teori elektromagnetik James Clerk Maxwell, perubahan medan listrik menghasilkan medan magnet dan perubahan medan magnet menghasilkan medan listrik. Kedua medan tersebut merambat bersama di ruang hampa sebagai gelombang transversal dengan cepat rambat konstan sebesar <strong>c = 299.792.458 m/s</strong> (dibulatkan <strong>3 × 10⁸ m/s</strong>).
+          </p>
+          <div class="formula-box" style="margin-top:10px;">
+            <div class="formula-main">c = f × λ &nbsp;&nbsp;dan&nbsp;&nbsp; T = 1 / f</div>
+            <ul class="formula-legend">
+              <li><strong>c</strong> = Cepat rambat gelombang elektromagnetik di vakum (3 × 10⁸ m/s)</li>
+              <li><strong>f</strong> = Frekuensi gelombang (Hertz, dengan 1 GHz = 10⁹ Hz)</li>
+              <li><strong>λ</strong> = Panjang gelombang (meter, dengan 1 m = 100 cm)</li>
+              <li><strong>T</strong> = Periode gelombang (sekon, dengan 1 ns = 10⁻⁹ s)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- D. Rumusan Masalah -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">D. Rumusan Masalah</h3>
+          <div class="field-group">
+            <label class="field-label" for="lkpdRumusan1">
+              1. Bagaimana hubungan antara frekuensi (f) dengan panjang gelombang (λ) pada gelombang elektromagnetik yang merambat di ruang hampa?
+            </label>
+            <textarea
+              id="lkpdRumusan1"
+              data-print-mirror
+              placeholder="Tuliskan rumusan atau penjabaran masalah pertama..."
+            ></textarea>
+            <div class="print-mirror" aria-hidden="true"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="lkpdRumusan2">
+              2. Bagaimana orientasi arah getar medan listrik (E), medan magnet (B), serta nilai cepat rambat gelombang elektromagnetik ketika frekuensinya diubah?
+            </label>
+            <textarea
+              id="lkpdRumusan2"
+              data-print-mirror
+              placeholder="Tuliskan rumusan atau penjabaran masalah kedua..."
+            ></textarea>
+            <div class="print-mirror" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- E. Hipotesis -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">E. Hipotesis</h3>
+          <div class="field-group">
+            <label class="field-label" for="lkpdHipotesis">
+              Tuliskan dugaan sementara Anda mengenai perubahan panjang gelombang dan periode apabila frekuensi gelombang elektromagnetik diperbesar:
+            </label>
+            <textarea
+              id="lkpdHipotesis"
+              data-print-mirror
+              placeholder="Contoh struktur hipotesis: Jika frekuensi gelombang elektromagnetik diperbesar, maka panjang gelombang akan..."
+            ></textarea>
+            <div class="print-mirror" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- F. Alat dan Bahan -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">F. Alat dan Bahan</h3>
+          <ul class="lkpd-list">
+            <li>Perangkat komputer, laptop, atau ponsel pintar dengan peramban web modern.</li>
+            <li>Aplikasi <em>Laboratorium Virtual Fisika: Simulasi Gelombang Elektromagnetik</em>.</li>
+            <li>Modul pencatat Tabel Praktikum dan pembuat grafik otomatis di dalam aplikasi.</li>
+            <li>Alat hitung bantu untuk memverifikasi perhitungan rumus <strong>c = f × λ</strong>.</li>
+          </ul>
+        </div>
+
+        <!-- G. Langkah Kerja -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">G. Langkah Kerja</h3>
+          <ol class="lkpd-list">
+            <li>Buka tab <strong>Simulasi</strong> dan pastikan kotak centang <em>Medan Listrik (E)</em> serta <em>Medan Magnet (B)</em> dalam keadaan aktif.</li>
+            <li>Tekan tombol <strong>Reset</strong> untuk memastikan simulasi berada pada kondisi awal (frekuensi 1,0 GHz dan amplitudo 1,0).</li>
+            <li>Geser slider frekuensi ke nilai <strong>0,5 GHz</strong>, amati jumlah gelombang pada ruang 1,2 m, lalu rekam data ke tabel pengamatan (melalui tombol catat atau tab <strong>Tabel Praktikum</strong> tombol <em>+ Tambahkan Data</em>).</li>
+            <li>Ubah slider frekuensi ke nilai <strong>1,0 GHz</strong>, amati perubahan jarak antarpuncak gelombang, kemudian tambahkan data ke tabel.</li>
+            <li>Lanjutkan pengamatan dan perekaman data secara berturut-turut untuk frekuensi <strong>2,0 GHz</strong>, <strong>3,0 GHz</strong>, <strong>4,0 GHz</strong>, dan <strong>5,0 GHz</strong>.</li>
+            <li>Cobalah mengubah slider <strong>Amplitudo Visual</strong> dan perhatikan apakah perubahan amplitudo memengaruhi panjang gelombang (λ) maupun periode (T).</li>
+            <li>Buka tab <strong>Tabel Praktikum</strong> untuk mengamati tabel hasil pengukuran lengkap beserta kurva grafik hubungan frekuensi terhadap panjang gelombang.</li>
+            <li>Lengkapi seluruh pertanyaan analisis serta kesimpulan pada lembar kerja ini, lalu simpan laporan menggunakan tombol <strong>Cetak / Simpan LKPD PDF</strong>.</li>
+          </ol>
+        </div>
+
+        <!-- H. Hasil Pengamatan -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">H. Hasil Pengamatan (Tersinkronisasi Otomatis dari Tabel Praktikum)</h3>
+          <div class="table-scroll">
+            <table aria-label="Tabel hasil pengamatan tersinkronisasi pada LKPD">
+              <thead>
+                <tr>
+                  <th scope="col">No.</th>
+                  <th scope="col">Frekuensi (GHz)</th>
+                  <th scope="col">Panjang Gelombang (cm)</th>
+                  <th scope="col">Periode (ns)</th>
+                </tr>
+              </thead>
+              <tbody id="lkpdTableBody">
+                <tr class="empty-row">
+                  <td colspan="4">
+                    Belum ada data terekam. Silakan tambahkan data melalui Tab Simulasi atau Tab Tabel Praktikum agar tabel ini terisi otomatis.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- I. Pertanyaan Analisis -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">I. Pertanyaan Analisis</h3>
+
+          <div class="field-group">
+            <label class="field-label" for="lkpdAnalisis1">
+              1. Berdasarkan data pada Tabel H, bandingkan panjang gelombang saat f = 0,5 GHz dan saat f = 5,0 GHz. Berapa kali lipat perubahan panjang gelombangnya?
+            </label>
+            <textarea
+              id="lkpdAnalisis1"
+              data-print-mirror
+              placeholder="Tuliskan perbandingan nilai panjang gelombang pada 0,5 GHz dan 5,0 GHz..."
+            ></textarea>
+            <div class="print-mirror" aria-hidden="true"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="lkpdAnalisis2">
+              2. Hitunglah secara manual panjang gelombang (dalam satuan meter dan sentimeter) jika sebuah gelombang elektromagnetik memiliki frekuensi f = 2 GHz dan cepat rambat c = 3 × 10⁸ m/s! Bandingkan dengan angka pada simulasi!
+            </label>
+            <textarea
+              id="lkpdAnalisis2"
+              data-print-mirror
+              placeholder="Tuliskan langkah perhitungan λ = c / f untuk f = 2 GHz (2 × 10⁹ Hz)..."
+            ></textarea>
+            <div class="print-mirror" aria-hidden="true"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="lkpdAnalisis3">
+              3. Ketika slider Amplitudo Visual diperbesar dari 0,5 menjadi 1,5 pada frekuensi tetap, apakah panjang gelombang dan periode ikut berubah? Jelaskan maknanya secara fisika!
+            </label>
+            <textarea
+              id="lkpdAnalisis3"
+              data-print-mirror
+              placeholder="Jelaskan pengaruh amplitudo terhadap simpangan medan dibanding panjang gelombang..."
+            ></textarea>
+            <div class="print-mirror" aria-hidden="true"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="lkpdAnalisis4">
+              4. Mengapa gelombang elektromagnetik dikategorikan sebagai gelombang transversal meskipun merambat tanpa medium materi?
+            </label>
+            <textarea
+              id="lkpdAnalisis4"
+              data-print-mirror
+              placeholder="Jelaskan berdasarkan arah getar medan listrik E, medan magnet B, dan arah rambat gelombang..."
+            ></textarea>
+            <div class="print-mirror" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- J. Kesimpulan -->
+        <div class="lkpd-block">
+          <h3 class="lkpd-heading">J. Kesimpulan</h3>
+          <div class="field-group">
+            <label class="field-label" for="lkpdKesimpulan">
+              Tuliskan kesimpulan akhir praktikum yang menjawab tujuan dan rumusan masalah:
+            </label>
+            <textarea
+              id="lkpdKesimpulan"
+              data-print-mirror
+              placeholder="Simpulkan sifat gelombang elektromagnetik, hubungan f terhadap λ dan T, serta keberlakuan rumus c = f × λ..."
+            ></textarea>
+            <div class="print-mirror" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- K. Simpan LKPD -->
+        <div class="lkpd-block no-print">
+          <h3 class="lkpd-heading">K. Simpan LKPD</h3>
+          <p style="margin-top:0; color: var(--text-muted);">
+            Pastikan kolom <strong>Nama Lengkap</strong> pada bagian A sudah diisi sebelum mencetak atau menyimpan laporan praktikum ke format PDF.
+          </p>
+          <div id="lkpdPrintStatus" class="status-banner status-banner--error" role="alert" hidden></div>
+          <button type="button" id="btnPrintLKPD" class="btn btn-primary">
+            Cetak / Simpan LKPD PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EVALUASI -->
+    <section
+      id="section-evaluasi"
+      class="tab-section"
+      role="tabpanel"
+      aria-labelledby="tab-btn-evaluasi"
+    >
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Evaluasi Pemahaman Konsep Gelombang Elektromagnetik</h2>
+          <p class="panel-caption">10 Soal Pilihan Ganda (Skor maksimal: 100 poin)</p>
+        </div>
+
+        <form id="quizForm" novalidate>
+          <div id="quizContainer" class="quiz-list"></div>
+
+          <div class="btn-group no-print" style="margin-top: 20px;">
+            <button type="button" id="btnCheckQuiz" class="btn btn-success">
+              Periksa Jawaban
+            </button>
+            <button type="button" id="btnResetQuiz" class="btn btn-secondary">
+              Ulangi Evaluasi
+            </button>
+          </div>
+        </form>
+
+        <div id="evalResultPanel" class="eval-result-panel" tabindex="-1" hidden>
+          <div class="score-summary">
+            <div class="score-badge">
+              <span id="evalScoreValue" class="score-number">0</span>
+              <span class="score-scale">dari 100 poin</span>
+            </div>
+            <div class="score-feedback">
+              <h3 id="evalCategoryTitle">Hasil Evaluasi</h3>
+              <p id="evalFeedbackText"></p>
+            </div>
+          </div>
+
+          <h3 style="margin: 0 0 12px; font-size: 1.02rem;">Rincian Pemeriksaan Tiap Nomor Soal</h3>
+          <div id="evalReviewList" class="review-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <span>Laboratorium Virtual Fisika SMA: Simulasi Gelombang Elektromagnetik</span>
+      <span>Konstanta referensi vakum: c = 299.792.458 m/s</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SPEED_OF_LIGHT = 299792458; // m/s
+      const VIRTUAL_SPAN_METERS = 1.2;  // bentang ruang kanvas gelombang (m)
+
+      const state = {
+        activeTab: 'simulasi',
+        freqGHz: 1.0,
+        amplitude: 1.0,
+        showE: true,
+        showB: true,
+        isPaused: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        isPrinting: false,
+        isLoadingAction: false,
+        phaseTime: 0,
+        lastFrameTs: null,
+        records: []
+      };
+
+      // Bank 10 soal evaluasi sesuai kisi-kisi materi Gelombang Elektromagnetik SMA
+      const QUIZ_QUESTIONS = [
+        {
+          number: 1,
+          question: 'Gelombang elektromagnetik yang merambat di ruang bebas terbentuk dari perambatan dua komponen medan yang berosilasi, yaitu...',
+          options: {
+            A: 'Medan gravitasi dan medan listrik statis',
+            B: 'Medan listrik dan medan magnet yang berubah terhadap waktu',
+            C: 'Medan tekanan udara dan medan magnet permanen',
+            D: 'Medan potensial pegas dan medan listrik searah'
+          },
+          correct: 'B',
+          explanation: 'Gelombang elektromagnetik terdiri atas osilasi medan listrik (E) dan medan magnet (B) yang saling menginduksi secara kontinu.'
+        },
+        {
+          number: 2,
+          question: 'Berdasarkan sifat gelombang transversal elektromagnetik, bagaimana hubungan orientasi arah getar medan listrik (E), medan magnet (B), dan arah rambat gelombang?',
+          options: {
+            A: 'Medan listrik sejajar dengan arah rambat gelombang',
+            B: 'Medan listrik dan medan magnet bergetar pada satu garis lurus yang sama',
+            C: 'Medan listrik, medan magnet, dan arah rambat ketiganya saling tegak lurus (E ⟂ B)',
+            D: 'Medan magnet berlawanan arah rambat, sedangkan medan listrik searah rambat'
+          },
+          correct: 'C',
+          explanation: 'Gelombang elektromagnetik bersifat transversal: vektor E tegak lurus terhadap vektor B, dan keduanya tegak lurus terhadap arah rambat (x).'
+        },
+        {
+          number: 3,
+          question: 'Persamaan matematis yang menyatakan hubungan benar antara cepat rambat (c), frekuensi (f), dan panjang gelombang (λ) adalah...',
+          options: {
+            A: 'c = f × λ',
+            B: 'c = f / λ',
+            C: 'c = λ / f',
+            D: 'f = c × λ'
+          },
+          correct: 'A',
+          explanation: 'Cepat rambat gelombang merupakan hasil kali frekuensi dengan panjang gelombang: c = f × λ.'
+        },
+        {
+          number: 4,
+          question: 'Berapakah nilai pendekatan cepat rambat seluruh spektrum gelombang elektromagnetik ketika merambat di ruang hampa (vakum)?',
+          options: {
+            A: '3,4 × 10² m/s',
+            B: '3,0 × 10⁶ m/s',
+            C: '3,0 × 10⁸ m/s',
+            D: '3,0 × 10¹⁰ m/s'
+          },
+          correct: 'C',
+          explanation: 'Di ruang hampa, cepat rambat gelombang elektromagnetik bernilai c = 299.792.458 m/s atau dibulatkan menjadi 3 × 10⁸ m/s.'
+        },
+        {
+          number: 5,
+          question: 'Sebuah pemancar memancarkan gelombang elektromagnetik pada frekuensi 2 GHz (2 × 10⁹ Hz) di ruang hampa. Jika c = 3 × 10⁸ m/s, maka panjang gelombangnya adalah...',
+          options: {
+            A: '60 cm',
+            B: '30 cm',
+            C: '15 cm',
+            D: '6 cm'
+          },
+          correct: 'C',
+          explanation: 'λ = c / f = (3 × 10⁸ m/s) / (2 × 10⁹ Hz) = 0,15 m = 15 cm (pada nilai eksak simulasi: 14,99 cm).'
+        },
+        {
+          number: 6,
+          question: 'Mengapa cahaya Matahari dan gelombang radio dari wahana antariksa dapat sampai ke Bumi melewati ruang angkasa yang hampa udara?',
+          options: {
+            A: 'Karena gelombang elektromagnetik tidak memerlukan medium materi untuk merambat',
+            B: 'Karena ruang angkasa dipenuhi molekul udara bertekanan tinggi',
+            C: 'Karena gelombang elektromagnetik merupakan gelombang mekanik longitudinal',
+            D: 'Karena frekuensi gelombang membesar saat kehilangan medium'
+          },
+          correct: 'A',
+          explanation: 'Berbeda dari gelombang mekanik, gelombang elektromagnetik merambat melalui interaksi induksi medan listrik dan medan magnet sehingga tidak membutuhkan medium.'
+        },
+        {
+          number: 7,
+          question: 'Apabila frekuensi gelombang elektromagnetik di ruang hampa dinaikkan menjadi 4 kali semula, maka yang terjadi pada panjang gelombangnya adalah...',
+          options: {
+            A: 'Menjadi 4 kali lebih panjang',
+            B: 'Menjadi 2 kali lebih panjang',
+            C: 'Tetap tidak berubah',
+            D: 'Menjadi 1/4 kali semula (lebih pendek)'
+          },
+          correct: 'D',
+          explanation: 'Karena c tetap, maka λ = c / f. Frekuensi berbanding terbalik dengan panjang gelombang, sehingga jika f naik 4 kali, λ menjadi 1/4 kali semula.'
+        },
+        {
+          number: 8,
+          question: 'Besaran fisika yang menyatakan waktu yang diperlukan oleh medan gelombang elektromagnetik untuk menempuh satu siklus getaran penuh disebut...',
+          options: {
+            A: 'Amplitudo gelombang',
+            B: 'Periode gelombang (T)',
+            C: 'Bilangan gelombang',
+            D: 'Cepat rambat fase'
+          },
+          correct: 'B',
+          explanation: 'Periode (T) adalah waktu untuk menempuh satu getaran atau satu panjang gelombang penuh, dengan hubungan T = 1 / f.'
+        },
+        {
+          number: 9,
+          question: 'Jika frekuensi gelombang elektromagnetik pada simulasi diatur sebesar 4,0 GHz (4 × 10⁹ Hz), berapakah periode getaran gelombangnya?',
+          options: {
+            A: '0,25 ns',
+            B: '0,40 ns',
+            C: '2,50 ns',
+            D: '4,00 ns'
+          },
+          correct: 'A',
+          explanation: 'T = 1 / f = 1 / (4,0 × 10⁹ Hz) = 0,25 × 10⁻⁹ s = 0,25 ns.'
+        },
+        {
+          number: 10,
+          question: 'Ketika slider Amplitudo Visual diperbesar dari 0,5 menjadi 1,5 sedangkan frekuensi dijaga tetap pada 1,0 GHz, perubahan yang terjadi pada gelombang di ruang hampa adalah...',
+          options: {
+            A: 'Panjang gelombang membesar tiga kali lipat',
+            B: 'Cepat rambat gelombang berkurang drastis',
+            C: 'Tinggi simpangan maksimum medan bertambah, tetapi panjang gelombang dan periode tetap',
+            D: 'Jumlah gelombang pada layar 1,2 meter bertambah tiga kali lipat'
+          },
+          correct: 'C',
+          explanation: 'Amplitudo hanya menentukan kuat/simpangan maksimum medan listrik dan magnet, tidak mengubah frekuensi, periode, maupun panjang gelombang.'
+        }
+      ];
+
+      // Elemen DOM utama
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+      const tabSections = {
+        simulasi: document.getElementById('section-simulasi'),
+        tabel: document.getElementById('section-tabel'),
+        lkpd: document.getElementById('section-lkpd'),
+        evaluasi: document.getElementById('section-evaluasi')
+      };
+
+      const waveCanvas = document.getElementById('waveCanvas');
+      const waveCtx = waveCanvas.getContext('2d');
+      const graphCanvas = document.getElementById('graphCanvas');
+      const graphCtx = graphCanvas.getContext('2d');
+
+      const toggleE = document.getElementById('toggleE');
+      const toggleB = document.getElementById('toggleB');
+      const btnPausePlay = document.getElementById('btnPausePlay');
+      const btnResetSim = document.getElementById('btnResetSim');
+      const freqSlider = document.getElementById('freqSlider');
+      const ampSlider = document.getElementById('ampSlider');
+      const freqReadoutBadge = document.getElementById('freqReadoutBadge');
+      const ampReadoutBadge = document.getElementById('ampReadoutBadge');
+      const btnQuickAddFromSim = document.getElementById('btnQuickAddFromSim');
+      const simQuickStatus = document.getElementById('simQuickStatus');
+
+      const cardFreq = document.getElementById('cardFreq');
+      const cardLambda = document.getElementById('cardLambda');
+      const cardLambdaMeter = document.getElementById('cardLambdaMeter');
+      const cardPeriod = document.getElementById('cardPeriod');
+      const cardWaveCount = document.getElementById('cardWaveCount');
+
+      const prevFreq = document.getElementById('prevFreq');
+      const prevLambda = document.getElementById('prevLambda');
+      const prevPeriod = document.getElementById('prevPeriod');
+      const btnAddRow = document.getElementById('btnAddRow');
+      const btnClearTable = document.getElementById('btnClearTable');
+      const btnDownloadCSV = document.getElementById('btnDownloadCSV');
+      const tableStatusBanner = document.getElementById('tableStatusBanner');
+      const praktikumTableBody = document.getElementById('praktikumTableBody');
+      const lkpdTableBody = document.getElementById('lkpdTableBody');
+
+      const lkpdNama = document.getElementById('lkpdNama');
+      const lkpdTanggal = document.getElementById('lkpdTanggal');
+      const lkpdPrintStatus = document.getElementById('lkpdPrintStatus');
+      const btnPrintLKPD = document.getElementById('btnPrintLKPD');
+
+      const quizContainer = document.getElementById('quizContainer');
+      const quizForm = document.getElementById('quizForm');
+      const btnCheckQuiz = document.getElementById('btnCheckQuiz');
+      const btnResetQuiz = document.getElementById('btnResetQuiz');
+      const evalResultPanel = document.getElementById('evalResultPanel');
+      const evalScoreValue = document.getElementById('evalScoreValue');
+      const evalCategoryTitle = document.getElementById('evalCategoryTitle');
+      const evalFeedbackText = document.getElementById('evalFeedbackText');
+      const evalReviewList = document.getElementById('evalReviewList');
+
+      function formatComma(num, decimals) {
+        return Number(num).toFixed(decimals).replace('.', ',');
+      }
+
+      function computeMetrics(freqGHz) {
+        const freqHz = freqGHz * 1e9;
+        const lambdaMeters = SPEED_OF_LIGHT / freqHz;
+        const lambdaCm = lambdaMeters * 100;
+        const periodNs = 1 / freqGHz;
+        const visualWaves = VIRTUAL_SPAN_METERS / lambdaMeters;
+        return {
+          freqGHz,
+          freqHz,
+          lambdaMeters,
+          lambdaCm,
+          periodNs,
+          visualWaves,
+          speedSci: '2,998 × 10⁸'
+        };
+      }
+
+      function syncPauseButtonUI() {
+        btnPausePlay.textContent = state.isPaused ? 'Play' : 'Pause';
+        btnPausePlay.setAttribute('aria-pressed', state.isPaused ? 'true' : 'false');
+      }
+
+      function updateTelemetryUI() {
+        const m = computeMetrics(state.freqGHz);
+        const freqText = formatComma(m.freqGHz, 1) + ' GHz';
+        const ampText = formatComma(state.amplitude, 1);
+        const lambdaCmText = formatComma(m.lambdaCm, 2) + ' cm';
+        const periodText = formatComma(m.periodNs, 2) + ' ns';
+
+        freqReadoutBadge.textContent = freqText;
+        ampReadoutBadge.textContent = ampText;
+
+        cardFreq.textContent = freqText;
+        cardLambda.textContent = lambdaCmText;
+        cardLambdaMeter.textContent = 'Setara ' + formatComma(m.lambdaMeters, 3) + ' m di ruang hampa';
+        cardPeriod.textContent = periodText;
+        cardWaveCount.textContent = formatComma(m.visualWaves, 2) + ' gelombang';
+
+        prevFreq.textContent = freqText;
+        prevLambda.textContent = lambdaCmText;
+        prevPeriod.textContent = periodText;
+      }
+
+      // Menyesuaikan resolusi piksel fisik kanvas dengan window.devicePixelRatio (Retina/High-DPI)
+      function fitCanvasDPI(canvas, ctx) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const cssWidth = Math.max(180, Math.floor(rect.width));
+        const cssHeight = Math.max(180, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const targetW = Math.round(cssWidth * dpr);
+        const targetH = Math.round(cssHeight * dpr);
+
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { width: cssWidth, height: cssHeight };
+      }
+
+      function drawWaveCanvas() {
+        if (!tabSections.simulasi.classList.contains('is-active') && !state.isPrinting && !window.matchMedia('print').matches) {
+          return;
+        }
+        const size = fitCanvasDPI(waveCanvas, waveCtx);
+        const w = size.width;
+        const h = size.height;
+        const ctx = waveCtx;
+        const isPrint = state.isPrinting;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = isPrint ? '#ffffff' : '#0b1220';
+        ctx.fillRect(0, 0, w, h);
+
+        const isCompact = w < 460;
+        const padLeft = isCompact ? 34 : 58;
+        const padRight = isCompact ? 14 : 26;
+        const padTop = isCompact ? 52 : 38;
+        const padBottom = 34;
+        const plotW = Math.max(120, w - padLeft - padRight);
+        const plotH = Math.max(100, h - padTop - padBottom);
+
+        const centerE = padTop + plotH * 0.25;
+        const centerB = padTop + plotH * 0.75;
+        const maxHalfTrack = plotH * 0.21;
+        const amplitudePx = (state.amplitude / 1.5) * maxHalfTrack;
+
+        // Garis grid vertikal setiap 0,1 meter sepanjang bentang 1,2 meter (12 kolom)
+        const gridSteps = 12;
+        ctx.lineWidth = 1;
+        ctx.font = '11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+        ctx.textAlign = 'center';
+
+        for (let i = 0; i <= gridSteps; i++) {
+          const x = padLeft + (i / gridSteps) * plotW;
+          ctx.strokeStyle = isPrint
+            ? (i % 2 === 0 ? 'rgba(0, 0, 0, 0.28)' : 'rgba(0, 0, 0, 0.12)')
+            : (i % 2 === 0 ? 'rgba(123, 147, 186, 0.28)' : 'rgba(123, 147, 186, 0.14)');
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, padTop + plotH);
+          ctx.stroke();
+
+          if (i % (isCompact ? 4 : 2) === 0) {
+            const meterLabel = formatComma(i * 0.1, 1) + ' m';
+            ctx.fillStyle = isPrint ? '#222222' : '#b5c6e6';
+            ctx.fillText(meterLabel, x, padTop + plotH + 16);
+          }
+        }
+
+        // Pembatas tengah pemisah jalur Medan Listrik (atas) dan Medan Magnet (bawah)
+        const midDividerY = padTop + plotH * 0.5;
+        ctx.strokeStyle = isPrint ? 'rgba(0, 0, 0, 0.35)' : 'rgba(123, 147, 186, 0.35)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, midDividerY);
+        ctx.lineTo(padLeft + plotW, midDividerY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Sumbu setimbang horizontal E dan B
+        ctx.strokeStyle = isPrint ? 'rgba(0, 0, 0, 0.65)' : 'rgba(234, 240, 255, 0.42)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, centerE);
+        ctx.lineTo(padLeft + plotW, centerE);
+        ctx.moveTo(padLeft, centerB);
+        ctx.lineTo(padLeft + plotW, centerB);
+        ctx.stroke();
+
+        const colorE = isPrint ? '#c81e2b' : '#ff626f';
+        const colorB = isPrint ? '#005fa8' : '#42baff';
+        const colorText = isPrint ? '#000000' : '#eaf0ff';
+        const colorDir = isPrint ? '#0b6b46' : '#36d399';
+
+        // Label sumbu kiri masing-masing medan
+        ctx.textAlign = 'right';
+        ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = colorE;
+        ctx.fillText('E', padLeft - 12, centerE + 4);
+        ctx.fillStyle = colorB;
+        ctx.fillText('B', padLeft - 12, centerB + 4);
+
+        ctx.textAlign = 'left';
+        ctx.font = '600 12px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = colorE;
+        ctx.fillText('Medan Listrik (E)', padLeft + 8, padTop + 15);
+        ctx.fillStyle = colorB;
+        ctx.fillText('Medan Magnet (B)', padLeft + 8, midDividerY + 17);
+
+        // Legenda warna dan indikator arah rambat di bagian atas kanvas
+        const legendY = isCompact ? 16 : 20;
+        ctx.fillStyle = colorE;
+        ctx.fillRect(padLeft, legendY - 9, 11, 9);
+        ctx.fillStyle = colorText;
+        ctx.font = (isCompact ? '600 11px ' : '600 12px ') + '"Segoe UI", system-ui, sans-serif';
+        ctx.fillText('E: Medan Listrik', padLeft + 15, legendY);
+
+        const secondLegendX = padLeft + (isCompact ? 110 : 142);
+        ctx.fillStyle = colorB;
+        ctx.fillRect(secondLegendX, legendY - 9, 11, 9);
+        ctx.fillStyle = colorText;
+        ctx.fillText('B: Medan Magnet', secondLegendX + 15, legendY);
+
+        ctx.textAlign = isCompact ? 'left' : 'right';
+        ctx.fillStyle = colorDir;
+        ctx.font = (isCompact ? '700 11px ' : '700 12px ') + '"Segoe UI", system-ui, sans-serif';
+        ctx.fillText(
+          'Arah rambat (x) ->',
+          isCompact ? padLeft : padLeft + plotW,
+          isCompact ? 34 : legendY
+        );
+        ctx.textAlign = 'left';
+
+        const metrics = computeMetrics(state.freqGHz);
+        const k = (2 * Math.PI) / metrics.lambdaMeters;
+        // Kecepatan sudut visual sebanding dengan frekuensi agar cepat rambat puncak tetap konstan di layar
+        const omegaVis = 2 * Math.PI * state.freqGHz * 0.85;
+        const sampleSteps = Math.max(200, Math.floor(plotW));
+
+        function drawFieldWave(centerY, colorHex, strokeFillAlpha) {
+          // Vektor simpangan vertikal tipis untuk memperjelas sifat gelombang transversal sefase
+          const vectorCount = w < 520 ? 16 : 26;
+          ctx.strokeStyle = strokeFillAlpha;
+          ctx.lineWidth = 1;
+          for (let j = 0; j <= vectorCount; j++) {
+            const ratio = j / vectorCount;
+            const xMeter = ratio * VIRTUAL_SPAN_METERS;
+            const px = padLeft + ratio * plotW;
+            const py = centerY - amplitudePx * Math.sin(k * xMeter - omegaVis * state.phaseTime);
+            ctx.beginPath();
+            ctx.moveTo(px, centerY);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+          }
+
+          // Kurva sinusoidal utama
+          ctx.strokeStyle = colorHex;
+          ctx.lineWidth = 2.6;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          for (let s = 0; s <= sampleSteps; s++) {
+            const ratio = s / sampleSteps;
+            const xMeter = ratio * VIRTUAL_SPAN_METERS;
+            const px = padLeft + ratio * plotW;
+            const py = centerY - amplitudePx * Math.sin(k * xMeter - omegaVis * state.phaseTime);
+            if (s === 0) {
+              ctx.moveTo(px, py);
+            } else {
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.stroke();
+        }
+
+        if (state.showE) {
+          drawFieldWave(centerE, colorE, isPrint ? 'rgba(200, 30, 43, 0.28)' : 'rgba(255, 98, 111, 0.28)');
+        } else {
+          ctx.fillStyle = isPrint ? '#333333' : '#b5c6e6';
+          ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Kurva Medan Listrik (E) disembunyikan', padLeft + plotW / 2, centerE - 8);
+          ctx.textAlign = 'left';
+        }
+
+        if (state.showB) {
+          drawFieldWave(centerB, colorB, isPrint ? 'rgba(0, 95, 168, 0.28)' : 'rgba(66, 186, 255, 0.28)');
+        } else {
+          ctx.fillStyle = isPrint ? '#333333' : '#b5c6e6';
+          ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Kurva Medan Magnet (B) disembunyikan', padLeft + plotW / 2, centerB - 8);
+          ctx.textAlign = 'left';
+        }
+      }
+
+      function animationTick(ts) {
+        if (state.lastFrameTs === null) {
+          state.lastFrameTs = ts;
+        }
+        const dt = Math.min((ts - state.lastFrameTs) / 1000, 0.05);
+        state.lastFrameTs = ts;
+
+        if (!state.isPaused) {
+          state.phaseTime += dt;
+        }
+
+        drawWaveCanvas();
+        window.requestAnimationFrame(animationTick);
+      }
+
+      function drawGraphCanvas() {
+        const size = fitCanvasDPI(graphCanvas, graphCtx);
+        const w = size.width;
+        const h = size.height;
+        const ctx = graphCtx;
+        const isPrint = state.isPrinting;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = isPrint ? '#ffffff' : '#0b1220';
+        ctx.fillRect(0, 0, w, h);
+
+        const padLeft = w < 480 ? 52 : 66;
+        const padRight = 26;
+        const padTop = 26;
+        const padBottom = 48;
+        const plotW = Math.max(120, w - padLeft - padRight);
+        const plotH = Math.max(110, h - padTop - padBottom);
+
+        const maxX = 5.0; // 0 - 5 GHz
+        const maxY = 60.0; // 0 - 60 cm
+
+        // Grid horizontal (0 sampai 60 cm tiap 10 cm)
+        ctx.lineWidth = 1;
+        ctx.font = '11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+        for (let yVal = 0; yVal <= 60; yVal += 10) {
+          const py = padTop + plotH - (yVal / maxY) * plotH;
+          ctx.strokeStyle = isPrint
+            ? (yVal === 0 ? '#000000' : 'rgba(0, 0, 0, 0.18)')
+            : (yVal === 0 ? 'rgba(234, 240, 255, 0.65)' : 'rgba(123, 147, 186, 0.22)');
+          ctx.beginPath();
+          ctx.moveTo(padLeft, py);
+          ctx.lineTo(padLeft + plotW, py);
+          ctx.stroke();
+
+          ctx.fillStyle = isPrint ? '#222222' : '#b5c6e6';
+          ctx.textAlign = 'right';
+          ctx.fillText(String(yVal), padLeft - 10, py + 4);
+        }
+
+        // Grid vertikal (0 sampai 5 GHz tiap 0,5 GHz, label tiap 1 GHz)
+        for (let step = 0; step <= 10; step++) {
+          const xVal = step * 0.5;
+          const px = padLeft + (xVal / maxX) * plotW;
+          ctx.strokeStyle = isPrint
+            ? (step === 0 ? '#000000' : 'rgba(0, 0, 0, 0.18)')
+            : (step === 0 ? 'rgba(234, 240, 255, 0.65)' : 'rgba(123, 147, 186, 0.22)');
+          ctx.beginPath();
+          ctx.moveTo(px, padTop);
+          ctx.lineTo(px, padTop + plotH);
+          ctx.stroke();
+
+          if (step % 2 === 0 || w >= 540) {
+            ctx.fillStyle = isPrint ? '#222222' : '#b5c6e6';
+            ctx.textAlign = 'center';
+            ctx.fillText(formatComma(xVal, step % 2 === 0 ? 0 : 1), px, padTop + plotH + 18);
+          }
+        }
+
+        // Judul Sumbu X dan Sumbu Y
+        ctx.fillStyle = isPrint ? '#000000' : '#eaf0ff';
+        ctx.font = '600 12px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Frekuensi, f (GHz)', padLeft + plotW / 2, h - 10);
+
+        ctx.save();
+        ctx.translate(18, padTop + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('Panjang Gelombang, λ (cm)', 0, 0);
+        ctx.restore();
+
+        if (state.records.length === 0) {
+          ctx.fillStyle = isPrint ? '#333333' : '#b5c6e6';
+          ctx.font = '13px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            'Grafik belum memiliki titik data. Tekan "+ Tambahkan Data" untuk memplot hasil pengamatan.',
+            padLeft + plotW / 2,
+            padTop + plotH / 2
+          );
+          return;
+        }
+
+        // Urutkan salinan titik berdasarkan frekuensi agar garis penghubung biru membentuk kurva berurutan
+        const sortedPoints = state.records
+          .slice()
+          .sort(function (a, b) {
+            return a.freqGHz - b.freqGHz;
+          })
+          .map(function (item) {
+            const clampedX = Math.min(maxX, Math.max(0, item.freqGHz));
+            const clampedY = Math.min(maxY, Math.max(0, item.lambdaCm));
+            return {
+              px: padLeft + (clampedX / maxX) * plotW,
+              py: padTop + plotH - (clampedY / maxY) * plotH,
+              freqGHz: item.freqGHz,
+              lambdaCm: item.lambdaCm
+            };
+          });
+
+        if (sortedPoints.length >= 2) {
+          ctx.strokeStyle = isPrint ? '#005fa8' : '#42baff';
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          sortedPoints.forEach(function (pt, idx) {
+            if (idx === 0) {
+              ctx.moveTo(pt.px, pt.py);
+            } else {
+              ctx.lineTo(pt.px, pt.py);
+            }
+          });
+          ctx.stroke();
+        }
+
+        // Titik data merah
+        sortedPoints.forEach(function (pt) {
+          ctx.fillStyle = isPrint ? '#c81e2b' : '#ff626f';
+          ctx.strokeStyle = isPrint ? '#ffffff' : '#0b1220';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(pt.px, pt.py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isPrint ? '#000000' : '#eaf0ff';
+          ctx.font = '11px ' + getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+          ctx.textAlign = pt.px > padLeft + plotW - 75 ? 'right' : 'left';
+          const offsetX = pt.px > padLeft + plotW - 75 ? -9 : 9;
+          ctx.fillText(
+            '(' + formatComma(pt.freqGHz, 1) + '; ' + formatComma(pt.lambdaCm, 1) + ')',
+            pt.px + offsetX,
+            Math.max(padTop + 12, pt.py - 8)
+          );
+        });
+      }
+
+      function showBanner(el, message, variant) {
+        el.textContent = message;
+        el.className = 'status-banner status-banner--' + variant;
+        el.hidden = false;
+      }
+
+      function renderTables() {
+        if (state.records.length === 0) {
+          praktikumTableBody.innerHTML =
+            '<tr class="empty-row"><td colspan="6">Belum ada data pengamatan. Atur frekuensi di Tab Simulasi lalu tekan tombol "+ Tambahkan Data" untuk merekam hasil pengukuran.</td></tr>';
+          lkpdTableBody.innerHTML =
+            '<tr class="empty-row"><td colspan="4">Belum ada data terekam. Silakan tambahkan data melalui Tab Simulasi atau Tab Tabel Praktikum agar tabel ini terisi otomatis.</td></tr>';
+          return;
+        }
+
+        const rowsTab2 = state.records
+          .map(function (rec, idx) {
+            return (
+              '<tr>' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td>' + formatComma(rec.freqGHz, 1) + '</td>' +
+              '<td>' + formatComma(rec.lambdaMeters, 4) + '</td>' +
+              '<td>' + formatComma(rec.lambdaCm, 2) + '</td>' +
+              '<td>' + formatComma(rec.periodNs, 2) + '</td>' +
+              '<td>' + rec.speedSci + '</td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+
+        const rowsLKPD = state.records
+          .map(function (rec, idx) {
+            return (
+              '<tr>' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td>' + formatComma(rec.freqGHz, 1) + '</td>' +
+              '<td>' + formatComma(rec.lambdaCm, 2) + '</td>' +
+              '<td>' + formatComma(rec.periodNs, 2) + '</td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+
+        praktikumTableBody.innerHTML = rowsTab2;
+        lkpdTableBody.innerHTML = rowsLKPD;
+      }
+
+      function addCurrentDataRecord(source) {
+        const m = computeMetrics(state.freqGHz);
+        state.records.push(m);
+        renderTables();
+        drawGraphCanvas();
+
+        const msg =
+          'Data ke-' +
+          state.records.length +
+          ' berhasil direkam (f = ' +
+          formatComma(m.freqGHz, 1) +
+          ' GHz, λ = ' +
+          formatComma(m.lambdaCm, 2) +
+          ' cm, T = ' +
+          formatComma(m.periodNs, 2) +
+          ' ns).';
+
+        showBanner(tableStatusBanner, msg, 'success');
+        if (source === 'simulasi') {
+          showBanner(simQuickStatus, msg, 'success');
+        }
+      }
+
+      function clearAllRecords() {
+        if (state.records.length === 0) {
+          showBanner(tableStatusBanner, 'Tabel pengamatan sudah kosong, tidak ada data untuk dihapus.', 'info');
+          return;
+        }
+        const confirmed = window.confirm('Apakah Anda yakin ingin menghapus seluruh data pada tabel pengamatan?');
+        if (!confirmed) {
+          return;
+        }
+        state.records = [];
+        renderTables();
+        drawGraphCanvas();
+        simQuickStatus.hidden = true;
+        showBanner(tableStatusBanner, 'Seluruh data tabel pengamatan telah dihapus.', 'info');
+      }
+
+      function exportRecordsToCSV() {
+        if (state.records.length === 0) {
+          const emptyMsg = 'Data tabel praktikum masih kosong. Silakan tambahkan minimal satu data pengamatan sebelum mengunduh CSV.';
+          showBanner(tableStatusBanner, emptyMsg, 'error');
+          window.alert(emptyMsg);
+          return;
+        }
+
+        if (state.isLoadingAction) {
+          return;
+        }
+        state.isLoadingAction = true;
+        btnDownloadCSV.disabled = true;
+        showBanner(tableStatusBanner, 'Menyiapkan berkas CSV hasil praktikum...', 'info');
+
+        const headers = [
+          'No.',
+          'Frekuensi (GHz)',
+          'Panjang Gelombang (m)',
+          'Panjang Gelombang (cm)',
+          'Periode (ns)',
+          'Cepat Rambat (m/s)'
+        ];
+
+        const lines = [headers.join(';')];
+        state.records.forEach(function (rec, idx) {
+          lines.push(
+            [
+              idx + 1,
+              formatComma(rec.freqGHz, 1),
+              formatComma(rec.lambdaMeters, 4),
+              formatComma(rec.lambdaCm, 2),
+              formatComma(rec.periodNs, 2),
+              '2,998 x 10^8'
+            ].join(';')
+          );
+        });
+
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'hasil-praktikum-gelombang.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        state.isLoadingAction = false;
+        btnDownloadCSV.disabled = false;
+
+        showBanner(
+          tableStatusBanner,
+          'Berkas "hasil-praktikum-gelombang.csv" berhasil diunduh (' + state.records.length + ' baris data).',
+          'success'
+        );
+      }
+
+      function activateTab(tabName, moveFocus) {
+        state.activeTab = tabName;
+        tabButtons.forEach(function (btn) {
+          const isTarget = btn.getAttribute('data-tab') === tabName;
+          btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+          btn.setAttribute('tabindex', isTarget ? '0' : '-1');
+          if (isTarget && moveFocus) {
+            btn.focus();
+          }
+        });
+
+        Object.keys(tabSections).forEach(function (key) {
+          tabSections[key].classList.toggle('is-active', key === tabName);
+        });
+
+        // Gambar ulang kanvas aktif setelah tab ditampilkan agar ukuran piksel akurat
+        if (tabName === 'simulasi') {
+          drawWaveCanvas();
+        } else if (tabName === 'tabel') {
+          drawGraphCanvas();
+        }
+      }
+
+      // Sinkronisasi isi input & textarea ke elemen khusus cetak agar teks panjang tidak terpotong di PDF
+      function syncPrintMirrors() {
+        const fields = document.querySelectorAll('[data-print-mirror]');
+        fields.forEach(function (field) {
+          const mirror = field.nextElementSibling;
+          if (mirror && mirror.classList.contains('print-mirror')) {
+            const val = field.value.trim();
+            mirror.textContent = val.length > 0 ? val : '(Belum diisi)';
+          }
+        });
+      }
+
+      function handlePrintLKPD() {
+        const nama = lkpdNama.value.trim();
+        if (!nama) {
+          const errMsg = 'Mohon isi kolom Nama Lengkap terlebih dahulu pada bagian A. Identitas Peserta Didik sebelum mencetak atau menyimpan LKPD ke PDF.';
+          showBanner(lkpdPrintStatus, errMsg, 'error');
+          window.alert(errMsg);
+          lkpdNama.focus();
+          return;
+        }
+
+        lkpdPrintStatus.hidden = true;
+        syncPrintMirrors();
+        drawWaveCanvas();
+        drawGraphCanvas();
+        window.print();
+      }
+
+      function buildQuizUI() {
+        const html = QUIZ_QUESTIONS.map(function (q) {
+          const optionKeys = ['A', 'B', 'C', 'D'];
+          const optionsHtml = optionKeys
+            .map(function (letter) {
+              const inputId = 'quiz_q' + q.number + '_' + letter;
+              return (
+                '<label class="choice-item" for="' + inputId + '">' +
+                '<input type="radio" id="' + inputId + '" name="quiz_q' + q.number + '" value="' + letter + '">' +
+                '<span><strong>' + letter + '.</strong> ' + q.options[letter] + '</span>' +
+                '</label>'
+              );
+            })
+            .join('');
+
+          return (
+            '<div class="quiz-card" role="group" aria-labelledby="q-title-' + q.number + '">' +
+            '<p id="q-title-' + q.number + '" class="quiz-question">' + q.number + '. ' + q.question + '</p>' +
+            '<div class="choices-grid">' + optionsHtml + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        quizContainer.innerHTML = html;
+      }
+
+      function evaluateQuiz() {
+        let correctCount = 0;
+        let answeredCount = 0;
+        const reviewItemsHtml = [];
+
+        QUIZ_QUESTIONS.forEach(function (q) {
+          const selectedEl = quizForm.querySelector('input[name="quiz_q' + q.number + '"]:checked');
+          const userChoice = selectedEl ? selectedEl.value : null;
+
+          if (userChoice) {
+            answeredCount++;
+          }
+
+          if (userChoice === q.correct) {
+            correctCount++;
+            reviewItemsHtml.push(
+              '<div class="review-item review-item--correct">' +
+              '<span class="review-status">Soal ' + q.number + ': Benar (Jawaban Anda: ' + userChoice + ')</span>' +
+              '<div>' + q.explanation + '</div>' +
+              '</div>'
+            );
+          } else if (userChoice === null) {
+            reviewItemsHtml.push(
+              '<div class="review-item review-item--unanswered">' +
+              '<span class="review-status">Soal ' + q.number + ': Belum dijawab (Kunci Jawaban: ' + q.correct + '. ' + q.options[q.correct] + ')</span>' +
+              '<div>' + q.explanation + '</div>' +
+              '</div>'
+            );
+          } else {
+            reviewItemsHtml.push(
+              '<div class="review-item review-item--wrong">' +
+              '<span class="review-status">Soal ' + q.number + ': Salah (Jawaban Anda: ' + userChoice + ' | Kunci Jawaban: ' + q.correct + '. ' + q.options[q.correct] + ')</span>' +
+              '<div>' + q.explanation + '</div>' +
+              '</div>'
+            );
+          }
+        });
+
+        const score = correctCount * 10;
+        evalScoreValue.textContent = String(score);
+
+        let categoryTitle = '';
+        let motivation = '';
+        if (score >= 80) {
+          categoryTitle = 'Kategori: Sangat Baik';
+          motivation = 'Pertahankan! Pemahaman Anda mengenai sifat medan, hubungan c = f × λ, dan analisis gelombang elektromagnetik sudah sangat kuat.';
+          evalScoreValue.style.color = '#36d399';
+        } else if (score >= 60) {
+          categoryTitle = 'Kategori: Cukup Baik';
+          motivation = 'Bagus! Anda telah menguasai sebagian besar konsep dasar, silakan tinjau kembali pembahasan pada nomor soal yang masih keliru.';
+          evalScoreValue.style.color = '#42baff';
+        } else {
+          categoryTitle = 'Kategori: Perlu Mempelajari Kembali';
+          motivation = 'Jangan menyerah! Pelajari kembali bagian Dasar Teori dan coba amati ulang perubahan frekuensi pada Tab Simulasi, lalu ulangi evaluasi.';
+          evalScoreValue.style.color = '#ff626f';
+        }
+
+        evalCategoryTitle.textContent = categoryTitle;
+        evalFeedbackText.textContent =
+          'Anda menjawab ' +
+          answeredCount +
+          ' dari ' +
+          QUIZ_QUESTIONS.length +
+          ' soal (' +
+          correctCount +
+          ' jawaban benar). ' +
+          motivation;
+
+        evalReviewList.innerHTML = reviewItemsHtml.join('');
+        evalResultPanel.hidden = false;
+
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        evalResultPanel.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+      }
+
+      function resetQuiz() {
+        quizForm.reset();
+        evalResultPanel.hidden = true;
+        evalReviewList.innerHTML = '';
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        tabSections.evaluasi.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+      }
+
+      // Event Listeners Navigasi Tab (klik + keyboard ArrowLeft/ArrowRight/Home/End)
+      tabButtons.forEach(function (btn, index) {
+        btn.addEventListener('click', function () {
+          activateTab(btn.getAttribute('data-tab'), false);
+        });
+
+        btn.addEventListener('keydown', function (e) {
+          let nextIdx = null;
+          if (e.key === 'ArrowRight') {
+            nextIdx = (index + 1) % tabButtons.length;
+          } else if (e.key === 'ArrowLeft') {
+            nextIdx = (index - 1 + tabButtons.length) % tabButtons.length;
+          } else if (e.key === 'Home') {
+            nextIdx = 0;
+          } else if (e.key === 'End') {
+            nextIdx = tabButtons.length - 1;
+          }
+          if (nextIdx !== null) {
+            e.preventDefault();
+            activateTab(tabButtons[nextIdx].getAttribute('data-tab'), true);
+          }
+        });
+      });
+
+      // Event Listeners Kontrol Simulasi
+      toggleE.addEventListener('change', function () {
+        state.showE = toggleE.checked;
+        drawWaveCanvas();
+      });
+
+      toggleB.addEventListener('change', function () {
+        state.showB = toggleB.checked;
+        drawWaveCanvas();
+      });
+
+      btnPausePlay.addEventListener('click', function () {
+        state.isPaused = !state.isPaused;
+        syncPauseButtonUI();
+      });
+
+      btnResetSim.addEventListener('click', function () {
+        state.freqGHz = 1.0;
+        state.amplitude = 1.0;
+        state.showE = true;
+        state.showB = true;
+        state.phaseTime = 0;
+
+        freqSlider.value = '1.0';
+        ampSlider.value = '1.0';
+        toggleE.checked = true;
+        toggleB.checked = true;
+        simQuickStatus.hidden = true;
+
+        updateTelemetryUI();
+        drawWaveCanvas();
+      });
+
+      freqSlider.addEventListener('input', function () {
+        state.freqGHz = parseFloat(freqSlider.value);
+        updateTelemetryUI();
+        drawWaveCanvas();
+      });
+
+      ampSlider.addEventListener('input', function () {
+        state.amplitude = parseFloat(ampSlider.value);
+        updateTelemetryUI();
+        drawWaveCanvas();
+      });
+
+      btnQuickAddFromSim.addEventListener('click', function () {
+        addCurrentDataRecord('simulasi');
+      });
+
+      // Event Listeners Tabel Praktikum
+      btnAddRow.addEventListener('click', function () {
+        addCurrentDataRecord('tabel');
+      });
+
+      btnClearTable.addEventListener('click', clearAllRecords);
+      btnDownloadCSV.addEventListener('click', exportRecordsToCSV);
+
+      // Event Listeners LKPD & Cetak
+      document.querySelectorAll('[data-print-mirror]').forEach(function (field) {
+        field.addEventListener('input', syncPrintMirrors);
+      });
+
+      function prepareCanvasesForPrint(printing) {
+        state.isPrinting = printing;
+        const prevSimDisplay = tabSections.simulasi.style.display;
+        const prevTabDisplay = tabSections.tabel.style.display;
+        tabSections.simulasi.style.display = 'block';
+        tabSections.tabel.style.display = 'block';
+        drawWaveCanvas();
+        drawGraphCanvas();
+        tabSections.simulasi.style.display = prevSimDisplay;
+        tabSections.tabel.style.display = prevTabDisplay;
+      }
+
+      window.addEventListener('beforeprint', function () {
+        syncPrintMirrors();
+        prepareCanvasesForPrint(true);
+      });
+
+      window.addEventListener('afterprint', function () {
+        prepareCanvasesForPrint(false);
+      });
+
+      btnPrintLKPD.addEventListener('click', handlePrintLKPD);
+
+      // Event Listeners Evaluasi
+      btnCheckQuiz.addEventListener('click', evaluateQuiz);
+      btnResetQuiz.addEventListener('click', resetQuiz);
+
+      // Penanganan perubahan ukuran layar secara responsif
+      function handleResize() {
+        if (state.activeTab === 'simulasi') {
+          drawWaveCanvas();
+        } else if (state.activeTab === 'tabel') {
+          drawGraphCanvas();
+        }
+      }
+
+      window.addEventListener('resize', handleResize);
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(function () {
+          handleResize();
+        });
+        ro.observe(waveCanvas.parentElement);
+        ro.observe(graphCanvas.parentElement);
+      }
+
+      // Inisialisasi tanggal hari ini pada LKPD dan UI awal
+      const todayISO = new Date().toISOString().slice(0, 10);
+      lkpdTanggal.value = todayISO;
+
+      buildQuizUI();
+      syncPauseButtonUI();
+      updateTelemetryUI();
+      renderTables();
+      syncPrintMirrors();
+      drawWaveCanvas();
+      window.requestAnimationFrame(animationTick);
+    })();
+  </script>
+</body>
+</html>
