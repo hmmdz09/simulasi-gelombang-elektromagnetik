@@ -21,9 +21,5 @@ Aplikasi web interaktif Single Page Application (SPA) untuk praktikum Fisika SMA
 
 ## Cara Menjalankan
 
-- **Tanpa instalasi**: Buka berkas `index.html` langsung di peramban web modern.
-- **Melalui peladen lokal Node.js**:
-  ```bash
-  npm start
-  ```
-  Kemudian buka `http://localhost:4173` di peramban.
+- **Secara lokal**: Buka berkas `index.html` langsung di peramban web modern tanpa instalasi tambahan.
+- **Deploy statis (Vercel / GitHub Pages / Netlify)**: Arahkan langsung ke repositori ini sebagai situs HTML statis murni.
